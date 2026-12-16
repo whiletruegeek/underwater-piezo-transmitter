@@ -2,7 +2,7 @@
 <title id="title">Complete MCP6022 receiver wiring — all components</title><desc id="desc">One complete connection sheet for the existing receiver circuit. Numbered circles identify physical MCP6022 pins. Repeated pin numbers and matching net labels are the same connection. Includes pins 1 and 2 wire, both 100 kohm and 220 picofarad between pins 6 and 7, all power, reference, protection and ADC components.</desc>
 <rect width="1100" height="2310" fill="#ffffff"/><g font-family="Segoe UI, Arial, sans-serif">
 <text x="40" y="48" font-size="34" fill="#17212b" text-anchor="start" font-weight="600">RECEIVER WIRING</text>
-<text x="40" y="84" font-size="23" fill="#17212b" text-anchor="start" font-weight="400">One MCP6022 + one receive piezo + one ESP32 · breadboard version from Part 1</text>
+<text x="40" y="84" font-size="23" fill="#17212b" text-anchor="start" font-weight="400">One MCP6022 + one receive piezo + one ESP32 · the amplifier inside the jar</text>
 <text x="40" y="116" font-size="21" fill="#17212b" text-anchor="start" font-weight="400">Same numbered circle = same chip leg. Same named label = same wire connection.</text>
 <rect x="130" y="167" width="130" height="172" rx="8" fill="#e7ecf0" stroke="#40505f" stroke-width="2"/>
 <path d="M90 188 H130 M260 188 H300" fill="none" stroke="#687986" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -111,7 +111,7 @@
 <path d="M100 1265 V1390 H910" fill="none" stroke="#7540a6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="113" y="1310" font-size="21" fill="#17212b" text-anchor="start" font-weight="400">black</text>
 <text x="860" y="1420" font-size="22" fill="#7540a6" text-anchor="middle" font-weight="600">VREF = pin 1</text>
-<path d="M435 1138 V1240.0 M435 1288.0 V1390" fill="none" stroke="#40505f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M196 1138 V1240 M196 1288 V1390" fill="none" stroke="#40505f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="184" y="1240" width="24" height="48" rx="3" fill="#e3f1fc" stroke="#40505f" stroke-width="2"/><circle cx="196" cy="1138" r="5" fill="#40505f"/><circle cx="196" cy="1390" r="5" fill="#7540a6"/><text x="221" y="1261" font-size="21" fill="#17212b" text-anchor="start" font-weight="400">R8</text><text x="221" y="1287" font-size="21" fill="#17212b" text-anchor="start" font-weight="400">10 kΩ</text><text x="221" y="1316" font-size="19" fill="#17212b" text-anchor="start" font-weight="400">less mains hum</text><path d="M435 1138 V1240.0 M435 1288.0 V1390" fill="none" stroke="#40505f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="423" y="1240.0" width="24" height="48" rx="3" fill="#e3f1fc" stroke="#40505f" stroke-width="2"/>
 <text x="460" y="1261.0" font-size="21" fill="#17212b" text-anchor="start" font-weight="400">R4</text>
 <text x="460" y="1287.0" font-size="21" fill="#17212b" text-anchor="start" font-weight="400">1 MΩ</text>
@@ -177,7 +177,7 @@
 <text x="75" y="2074" font-size="21" fill="#17212b" text-anchor="start" font-weight="400">C6 is on the D34 side of R7.</text>
 <text x="75" y="2107" font-size="21" fill="#17212b" text-anchor="start" font-weight="400">ESP32 GND and chip pin 4 share ground.</text>
 <path d="M40 2180 H1060" fill="none" stroke="#ced8df" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="40" y="2216" font-size="22" fill="#17212b" text-anchor="start" font-weight="600">TOTAL: 7 resistors · 6 capacitors · 2 diodes · 1 MCP6022 · 1 piezo · 1 ESP32</text>
+<text x="40" y="2216" font-size="22" fill="#17212b" text-anchor="start" font-weight="600">TOTAL: 8 resistors · 6 capacitors · 2 diodes · 1 MCP6022 · 1 piezo · 1 ESP32</text>
 <text x="40" y="2252" font-size="21" fill="#17212b" text-anchor="start" font-weight="400">C2 and C4: 10 µF electrolytic, ≥6.3 V rating. All other capacitors: non-polar ceramic.</text>
 <text x="40" y="2285" font-size="20" fill="#17212b" text-anchor="start" font-weight="400">Power the MCP6022 from 3V3, not 5 V. Never connect a bare piezo straight to D34.</text>
 </g></svg>

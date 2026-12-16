@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1500" viewBox="0 0 1100 1500" role="img" aria-labelledby="title"><title id="title">Jar wiring: battery, display, leak sensor and magnet switch around the receiver ESP32</title><rect width="1100" height="1500" fill="#ffffff"/><g font-family="Segoe UI, Arial, sans-serif">
+<text x="40" y="48" font-size="34" fill="#17212b" text-anchor="start" font-weight="600">JAR WIRING</text>
+<text x="40" y="84" font-size="23" fill="#17212b" text-anchor="start" font-weight="400">Everything around the receiver ESP32: battery, eye, leak sensor, magnet switch</text>
+<text x="40" y="116" font-size="21" fill="#17212b" text-anchor="start" font-weight="400">The amplifier has its own sheet: receiver.png.</text>
+<text x="40" y="150" font-size="21" fill="#17212b" text-anchor="start" font-weight="400">Red = 5 V or battery plus · orange = 3V3 · blue = GND · grey = signal</text>
+<path d="M40 176 H1060" fill="none" stroke="#ced8df" stroke-width="1"/>
+<text x="40" y="210" font-size="27" fill="#17212b" text-anchor="start" font-weight="600">1  POWER</text>
+<rect x="45" y="240" width="180" height="120" rx="8" fill="#fbeeea" stroke="#40505f" stroke-width="2"/>
+<text x="135.0" y="292" font-size="23" fill="#17212b" text-anchor="middle" font-weight="600">18650</text>
+<text x="135.0" y="322" font-size="21" fill="#17212b" text-anchor="middle" font-weight="400">battery</text>
+<rect x="290" y="240" width="220" height="120" rx="8" fill="#fbeeea" stroke="#40505f" stroke-width="2"/>
+<text x="400.0" y="292" font-size="23" fill="#17212b" text-anchor="middle" font-weight="600">Charging and</text>
+<text x="400.0" y="322" font-size="21" fill="#17212b" text-anchor="middle" font-weight="400">protection board</text>
+<rect x="575" y="240" width="130" height="120" rx="8" fill="#fbeeea" stroke="#40505f" stroke-width="2"/>
+<text x="640.0" y="306" font-size="23" fill="#17212b" text-anchor="middle" font-weight="600">Switch</text>
+<rect x="770" y="240" width="285" height="120" rx="8" fill="#fbeeea" stroke="#40505f" stroke-width="2"/>
+<text x="912.5" y="292" font-size="23" fill="#17212b" text-anchor="middle" font-weight="600">Step-up board</text>
+<text x="912.5" y="322" font-size="21" fill="#17212b" text-anchor="middle" font-weight="400">set to 5 V</text>
+<path d="M225 270 H290" fill="none" stroke="#be3433" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M225 335 H290" fill="none" stroke="#2166a4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M510 270 H575" fill="none" stroke="#be3433" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M705 270 H770" fill="none" stroke="#be3433" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M510 335 H540 V385 H737 V335 H770" fill="none" stroke="#2166a4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="257" y="262" font-size="20" fill="#be3433" text-anchor="middle" font-weight="400">+</text>
+<text x="257" y="327" font-size="20" fill="#2166a4" text-anchor="middle" font-weight="400">−</text>
+<text x="542" y="262" font-size="20" fill="#be3433" text-anchor="middle" font-weight="400">+</text>
+<text x="737" y="262" font-size="20" fill="#be3433" text-anchor="middle" font-weight="400">+</text>
+<text x="40" y="424" font-size="21" fill="#be3433" text-anchor="start" font-weight="400">Measure the step-up board's output BEFORE you connect the ESP32. It must be 5.0 to 5.2 V.</text>
+<text x="40" y="456" font-size="21" fill="#be3433" text-anchor="start" font-weight="400">On many ESP32 boards VIN is joined to USB: keep the battery switch OFF while USB is plugged in.</text>
+<path d="M40 482 H1060" fill="none" stroke="#ced8df" stroke-width="1"/>
+<text x="40" y="516" font-size="27" fill="#17212b" text-anchor="start" font-weight="600">2  CONNECTIONS</text>
+<rect x="430" y="540" width="240" height="700" rx="8" fill="#edf5fa" stroke="#40505f" stroke-width="2"/>
+<text x="550" y="576" font-size="23" fill="#17212b" text-anchor="middle" font-weight="600">ESP32</text>
+<rect x="45" y="600" width="275" height="130" rx="8" fill="#fbeeea" stroke="#40505f" stroke-width="2"/>
+<text x="62" y="632" font-size="21" fill="#17212b" text-anchor="start" font-weight="600">From step-up board</text>
+<path d="M320 660 H430" fill="none" stroke="#be3433" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="446" y="667" font-size="21" fill="#be3433" text-anchor="start" font-weight="400">VIN</text>
+<text x="304" y="667" font-size="21" fill="#be3433" text-anchor="end" font-weight="400">+5 V</text>
+<path d="M320 700 H430" fill="none" stroke="#2166a4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="446" y="707" font-size="21" fill="#2166a4" text-anchor="start" font-weight="400">GND</text>
+<text x="304" y="707" font-size="21" fill="#2166a4" text-anchor="end" font-weight="400">GND</text>
+<rect x="45" y="760" width="275" height="170" rx="8" fill="#eef0f2" stroke="#40505f" stroke-width="2"/>
+<text x="62" y="792" font-size="21" fill="#17212b" text-anchor="start" font-weight="600">Amplifier (MCP6022)</text>
+<path d="M320 820 H430" fill="none" stroke="#c46a0a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="446" y="827" font-size="21" fill="#c46a0a" text-anchor="start" font-weight="400">3V3</text>
+<text x="304" y="827" font-size="21" fill="#c46a0a" text-anchor="end" font-weight="400">pin 8</text>
+<path d="M320 860 H430" fill="none" stroke="#2166a4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="446" y="867" font-size="21" fill="#2166a4" text-anchor="start" font-weight="400">GND</text>
+<text x="304" y="867" font-size="21" fill="#2166a4" text-anchor="end" font-weight="400">pin 4</text>
+<path d="M320 900 H430" fill="none" stroke="#40505f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="446" y="907" font-size="21" fill="#17212b" text-anchor="start" font-weight="400">D34</text>
+<text x="304" y="907" font-size="21" fill="#17212b" text-anchor="end" font-weight="400">pin 7 through R7</text>
+<rect x="45" y="960" width="275" height="170" rx="8" fill="#eef0f2" stroke="#40505f" stroke-width="2"/>
+<text x="62" y="992" font-size="21" fill="#17212b" text-anchor="start" font-weight="600">Leak sensor</text>
+<path d="M320 1020 H430" fill="none" stroke="#40505f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="446" y="1027" font-size="21" fill="#17212b" text-anchor="start" font-weight="400">D25</text>
+<text x="304" y="1027" font-size="21" fill="#17212b" text-anchor="end" font-weight="400">+</text>
+<path d="M320 1060 H430" fill="none" stroke="#40505f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="446" y="1067" font-size="21" fill="#17212b" text-anchor="start" font-weight="400">D33</text>
+<text x="304" y="1067" font-size="21" fill="#17212b" text-anchor="end" font-weight="400">S</text>
+<path d="M320 1100 H430" fill="none" stroke="#2166a4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="446" y="1107" font-size="21" fill="#2166a4" text-anchor="start" font-weight="400">GND</text>
+<text x="304" y="1107" font-size="21" fill="#2166a4" text-anchor="end" font-weight="400">−</text>
+<rect x="780" y="600" width="275" height="330" rx="8" fill="#eef0f2" stroke="#40505f" stroke-width="2"/>
+<text x="1040" y="632" font-size="21" fill="#17212b" text-anchor="end" font-weight="600">Eye: GC9A01 display</text>
+<path d="M670 660 H780" fill="none" stroke="#c46a0a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="654" y="667" font-size="21" fill="#c46a0a" text-anchor="end" font-weight="400">3V3</text>
+<text x="796" y="667" font-size="21" fill="#c46a0a" text-anchor="start" font-weight="400">VCC</text>
+<path d="M670 700 H780" fill="none" stroke="#2166a4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="654" y="707" font-size="21" fill="#2166a4" text-anchor="end" font-weight="400">GND</text>
+<text x="796" y="707" font-size="21" fill="#2166a4" text-anchor="start" font-weight="400">GND</text>
+<path d="M670 740 H780" fill="none" stroke="#40505f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="654" y="747" font-size="21" fill="#17212b" text-anchor="end" font-weight="400">D18</text>
+<text x="796" y="747" font-size="21" fill="#17212b" text-anchor="start" font-weight="400">SCL</text>
+<path d="M670 780 H780" fill="none" stroke="#40505f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="654" y="787" font-size="21" fill="#17212b" text-anchor="end" font-weight="400">D23</text>
+<text x="796" y="787" font-size="21" fill="#17212b" text-anchor="start" font-weight="400">SDA</text>
+<path d="M670 820 H780" fill="none" stroke="#40505f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="654" y="827" font-size="21" fill="#17212b" text-anchor="end" font-weight="400">RX2 (GPIO16)</text>
+<text x="796" y="827" font-size="21" fill="#17212b" text-anchor="start" font-weight="400">DC</text>
+<path d="M670 860 H780" fill="none" stroke="#40505f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="654" y="867" font-size="21" fill="#17212b" text-anchor="end" font-weight="400">TX2 (GPIO17)</text>
+<text x="796" y="867" font-size="21" fill="#17212b" text-anchor="start" font-weight="400">RST</text>
+<path d="M670 900 H780" fill="none" stroke="#40505f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="654" y="907" font-size="21" fill="#17212b" text-anchor="end" font-weight="400">D5</text>
+<text x="796" y="907" font-size="21" fill="#17212b" text-anchor="start" font-weight="400">CS</text>
+<rect x="780" y="960" width="275" height="130" rx="8" fill="#eef0f2" stroke="#40505f" stroke-width="2"/>
+<text x="1040" y="992" font-size="21" fill="#17212b" text-anchor="end" font-weight="600">Magnet (reed) switch</text>
+<path d="M670 1020 H780" fill="none" stroke="#40505f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="654" y="1027" font-size="21" fill="#17212b" text-anchor="end" font-weight="400">D27</text>
+<text x="796" y="1027" font-size="21" fill="#17212b" text-anchor="start" font-weight="400">either lead</text>
+<path d="M670 1060 H780" fill="none" stroke="#2166a4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="654" y="1067" font-size="21" fill="#2166a4" text-anchor="end" font-weight="400">GND</text>
+<text x="796" y="1067" font-size="21" fill="#2166a4" text-anchor="start" font-weight="400">other lead</text>
+<rect x="780" y="1120" width="275" height="100" rx="8" fill="#ffffff" stroke="#40505f" stroke-width="2"/>
+<text x="1040" y="1152" font-size="21" fill="#17212b" text-anchor="end" font-weight="600">Second eye (optional)</text>
+<path d="M670 1185 H780" fill="none" stroke="#40505f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="654" y="1192" font-size="21" fill="#17212b" text-anchor="end" font-weight="400">D19</text>
+<text x="796" y="1192" font-size="21" fill="#17212b" text-anchor="start" font-weight="400">CS, rest as first eye</text>
+<text x="40" y="1282" font-size="21" fill="#17212b" text-anchor="start" font-weight="400">The firmware drives two displays. One or two work without changes.</text>
+<text x="40" y="1312" font-size="21" fill="#17212b" text-anchor="start" font-weight="400">The second one shares every wire with the first except CS, which goes to D19.</text>
+<text x="40" y="1354" font-size="21" fill="#17212b" text-anchor="start" font-weight="400">The receiver disc is glued to the inside of the glass lid. Its wires go to the amplifier sheet.</text>
+<text x="40" y="1384" font-size="21" fill="#17212b" text-anchor="start" font-weight="400">Hold a magnet at the reed switch for 3 seconds: calibration mode on. Again: back to listening.</text>
+<path d="M40 1412 H1060" fill="none" stroke="#ced8df" stroke-width="1"/>
+<text x="40" y="1448" font-size="22" fill="#17212b" text-anchor="start" font-weight="600">ALSO IN THE JAR: the receiver sheet's parts · ballast · silica gel</text>
+</g></svg>

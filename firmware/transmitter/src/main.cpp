@@ -190,7 +190,7 @@ void handleStatus(){
   const uint32_t age=rxKnown?millis()-rxLast:0xffffffff;
   String s="{";
   char board[13];snprintf(board,sizeof(board),"%012llX",(unsigned long long)ESP.getEfuseMac());
-  s+="\"tx\":{\"code\":\"" FIRMWARE_CODE "\",\"spoken\":\"" FIRMWARE_SPOKEN_CODE "\",\"board\":\""+String(board)+"\"";
+  s+="\"tx\":{\"code\":\"" FIRMWARE_CODE "\",\"board\":\""+String(board)+"\"";
   s+=",\"profile\":\""+hex8(freq.valid()?freq.id:0)+"\",\"f0\":"+freq.f0+",\"f1\":"+freq.f1;
   s+=",\"timing\":\""+hex8(timing.valid()?timing.id:0)+"\",\"symbolMs\":"+timing.symbolMs+",\"usable\":"+(timingUsable()?"true":"false");
   s+=",\"drive\":\""+String(DriveName)+"\",\"driveTest\":\""+String(driveTest)+"\"";
@@ -199,6 +199,13 @@ void handleStatus(){
   s+=",\"profile\":\""+hex8(rxFreq)+"\",\"timing\":\""+hex8(rxTiming)+"\",\"done\":"+(rxProgress>>16)+",\"total\":"+(rxProgress&0xffff)+"}";
   s+=",\"logNext\":"+String(logNext)+"}";
   server.send(200,"application/json",s);
+}
+// Wi-Fi link test (PZ048): the phone page asks this every 250 ms. Tiny reply: the time and the
+// signal strength of each connected phone as this access point hears it.
+void handlePing(){
+  wifi_sta_list_t l;String s="{\"ms\":"+String(millis())+",\"rssi\":[";
+  if(esp_wifi_ap_get_sta_list(&l)==ESP_OK)for(int i=0;i<l.num;++i){if(i)s+=",";s+=String(l.sta[i].rssi);}
+  s+="]}";server.sendHeader("Cache-Control","no-store");server.send(200,"application/json",s);
 }
 void handleLog(){
   uint32_t since=server.hasArg("since")?strtoul(server.arg("since").c_str(),nullptr,10):0;
@@ -231,6 +238,16 @@ void handleWake(){
   const uint32_t us=transmitFrame(wl::WakePayload,timing.symbolMs);
   logf("TXWAKE;PAYLOAD=%04X;SYMBOL_MS=%lu;DURATION_US=%lu",wl::WakePayload,(unsigned long)timing.symbolMs,(unsigned long)us);
   reply(true,"acoustic wake frame sent");
+}
+// One eye command (wireless.h EyeCodes) as a single sound frame with the saved timing.
+void handleEye(){
+  const long e=server.hasArg("e")?server.arg("e").toInt():-1;
+  if(e<0||e>=long(wl::EyeCodeCount))return reply(false,"unknown eye command");
+  if(!timingUsable())return reply(false,"no saved timing on transmitter");
+  if(running||testRemaining)return reply(false,"transmitter busy");
+  const uint32_t us=transmitFrame(wl::EyeCodes[e],timing.symbolMs);++testSent;
+  logf("TXEYE;CMD=%ld;PAYLOAD=%04X;SYMBOL_MS=%lu;DURATION_US=%lu",e,wl::EyeCodes[e],(unsigned long)timing.symbolMs,(unsigned long)us);
+  reply(true,"eye command sent");
 }
 void handleTest(){
   if(!timingUsable())return reply(false,"no saved timing on transmitter");
@@ -281,10 +298,12 @@ void setup(){
   server.on("/status",handleStatus);server.on("/log",handleLog);server.on("/begin",handleBegin);
   server.on("/abort",[](){testRemaining=0;handleSimple(wl::Abort,"ABORT");});
   server.on("/release",[](){handleSimple(wl::Release,"RELEASE");});
-  server.on("/wake",handleWake);server.on("/test",handleTest);
+  server.on("/wake",handleWake);server.on("/test",handleTest);server.on("/eye",handleEye);server.on("/ping",handlePing);
+  server.on("/eyes",[](){String s="[";for(unsigned i=0;i<wl::EyeCodeCount;++i){if(i)s+=",";s+="\""+jsonEscape(wl::EyeNames[i])+"\"";}
+    server.send(200,"application/json",s+"]");});
   server.on("/stoptest",[](){testRemaining=0;logf("EVENT=TEST_STOPPED;SENT=%lu",(unsigned long)testSent);reply(true,"test stopped");});
   server.begin();
-  delay(200);Serial.println("SPOKEN_CODE=" FIRMWARE_SPOKEN_CODE);Serial.println("DESCRIPTION=" FIRMWARE_DESCRIPTION);
+  delay(200);Serial.println("DESCRIPTION=" FIRMWARE_DESCRIPTION);
   logf("EVENT=DRIVE_TEST;DRIVE=%s;RESULT=%s;SAMPLES=%lu;MISMATCH=%lu;TOGGLES=%lu;IDLE_LOW_BEFORE=%lu;IDLE_LOW_AFTER=%lu",DriveName,driveTest,
        (unsigned long)driveSamples,(unsigned long)driveMismatch,(unsigned long)driveToggles,(unsigned long)(driveIdle&1),(unsigned long)(driveIdle>>1));
   logf("EVENT=BOOT;AP=%s;IP=%s;CHANNEL=%u;PROFILE=%08lX;TIMING=%08lX",Ssid,WiFi.softAPIP().toString().c_str(),wl::Channel,(unsigned long)freq.id,(unsigned long)timing.id);

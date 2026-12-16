@@ -40,4 +40,23 @@ struct Options {
                            mask&&!(mask&~tim::AllDurations)&&silent<=50;}
 };
 inline uint16_t testPayload(uint32_t random){uint16_t p=uint16_t(random);return p==WakePayload?uint16_t(p^1):p;}
+
+// Eye commands, in eye::Cmd order: wake up, sleep, look left, look right, blink, happy,
+// angry, sleepy (PZ027 and later), then surprised, sad, confused, where (look around), yes, no (PZ032 RX /
+// PZ033 TX and later), then delayed wake up (PZ046 RX / PZ047 TX and later). The first eight differ from each other in at least 8 of 16 bits, all
+// fifteen in at least 7, and each from WakePayload in at least 7. A decoded payload within
+// 2 bit errors of a code is taken as that command; 3 errors can never reach another code.
+constexpr unsigned EyeCodeCount=15, EyeMaxBitErrors=2;
+constexpr uint16_t EyeCodes[EyeCodeCount]={0xD4CC,0xB968,0x6C74,0x651B,0x19D5,0x4B2E,0xA5A5,0xA6D2,
+                                           0xB336,0x78BA,0xC7B8,0x5787,0xC8E7,0x3A43,0x9E2D};
+// Button labels for the phone page, same order.
+constexpr const char* EyeNames[EyeCodeCount]={"Wake up","Sleep","Look left","Look right","Blink","Happy","Angry","Sleepy",
+                                              "Surprised","Sad","Confused","Where","Yes","No","Wake in 5 s"};
+inline int eyeCommand(uint16_t payload,unsigned* errors=nullptr){
+  for(unsigned i=0;i<EyeCodeCount;++i){
+    const unsigned e=tim::popcount(uint32_t(payload^EyeCodes[i]));
+    if(e<=EyeMaxBitErrors){if(errors)*errors=e;return int(i);}
+  }
+  return -1;
+}
 }

@@ -49,8 +49,10 @@ inline float amplitude(const uint16_t* x,unsigned n,float hz,float rate) {
 }
 struct Summary {
   float minAmp=1e9f,maxAmp=0,noise=1; unsigned trials=0;
+  // Trials whose tone captures clipped the ADC (PZ023 and later): amplitude not measurable.
+  unsigned loud=0;
   void add(float lo,float hi,float bg){if(lo<minAmp)minAmp=lo;if(hi>maxAmp)maxAmp=hi;if(bg>noise)noise=bg;++trials;}
-  bool good()const{return trials==Passes&&minAmp>=8&&minAmp>=4*noise&&maxAmp<=3*minAmp;}
+  bool good()const{return trials==Passes&&!loud&&minAmp>=8&&minAmp>=4*noise&&maxAmp<=3*minAmp;}
   float score()const{return minAmp/noise;}
 };
 inline bool choose(const Summary* s,unsigned& a,unsigned& b) {

@@ -1,5 +1,5 @@
 #pragma once
-// Symbol-timing core for the Wi-Fi control releases (PZ016 TX, PZ017 RX) and native tests.
+// Symbol-timing core for the Wi-Fi control releases (PZ016 TX, PZ017 RX and later) and native tests.
 // Derived from timing-common (PZ014/PZ015); adds 6 ms symbols and a duration mask.
 // Uses the saved frequency candidate (calibration_core.h Profile) unchanged.
 #include "calibration_core.h"
@@ -160,20 +160,42 @@ class Detector {
   }
 };
 
-// Stream processor: all four symbol durations are searched continuously and blindly.
+// LISTEN noise floor that arriving frames cannot spoil. Mean window energy per chunk of
+// FloorChunkBlocks (about 100 ms, five 50 Hz cycles), kept for the last FloorChunks chunks
+// (about 6 s). The floor is the mean of the chunks within FloorSpread of the
+// FloorQuantile chunk, so chunks that contain frame energy are left out.
+constexpr unsigned FloorChunkBlocks=100, FloorChunks=60, FloorMinChunks=30;
+constexpr float FloorQuantile=.1f, FloorSpread=2.5f;
+inline float floorEstimate(const float* chunks,unsigned n){
+  if(!n||n>FloorChunks)return 0;
+  float v[FloorChunks];for(unsigned i=0;i<n;++i)v[i]=chunks[i];
+  for(unsigned i=1;i<n;++i){const float x=v[i];unsigned j=i;while(j&&v[j-1]>x){v[j]=v[j-1];--j;}v[j]=x;}
+  const float ref=v[unsigned(n*FloorQuantile)];double sum=0;unsigned m=0;
+  for(unsigned i=0;i<n&&v[i]<=FloorSpread*ref;++i){sum+=v[i];++m;}
+  return m?float(sum/m):0;
+}
+
+// Stream processor: all symbol durations are searched continuously and blindly.
 class Engine {
  public:
   void configure(float rate,uint32_t f0,uint32_t f1){
     rate_=rate;ch_.configure(rate,f0,f1);
     for(unsigned i=0;i<DurationCount;++i)det_[i].configure(Durations[i],rate);
-    noise_=0;measuring_=false;restart();
+    noise_=0;measuring_=false;floorOn_=false;restart();
   }
   // Call after lost or discontinuous ADC data; never join audio across a gap.
-  void restart(){ch_.reset();blocks_=0;for(auto& d:det_)d.reset();}
+  void restart(){ch_.reset();blocks_=0;floorSum_=0;floorN_=0;for(auto& d:det_)d.reset();}
   void beginNoise(){noiseSum_=0;noiseN_=0;measuring_=true;}
   float endNoise(){measuring_=false;return noiseN_?float(noiseSum_/noiseN_):0;}
-  void setNoise(float n){noise_=n;for(auto& d:det_)d.reset();}
+  // Fixed reference (calibration runs). Stops the rolling floor.
+  void setNoise(float n){noise_=n;floorOn_=false;for(auto& d:det_)d.reset();}
+  // Rolling reference (LISTEN). Detection starts once FloorMinChunks chunks exist.
+  void beginFloor(){noise_=0;floorOn_=true;floorSum_=0;floorN_=0;floorCount_=0;floorHead_=0;for(auto& d:det_)d.reset();}
+  bool floorActive()const{return floorOn_;}
+  bool floorReady()const{return floorOn_&&floorCount_>=FloorMinChunks;}
   float noise()const{return noise_;}
+  // Energy of the newest window (both tones); compare with noise() to see a frame arriving.
+  float lastWindow()const{return last_;}
   float rate()const{return rate_;}
   void push(uint16_t sample){
     Block b;if(!ch_.push(sample,b))return;
@@ -181,8 +203,17 @@ class Engine {
     const uint32_t s=blocks_-WindowBlocks;
     float e[2];
     for(int k=0;k<2;++k){float re=0,im=0;for(unsigned j=0;j<WindowBlocks;++j){re+=hist_[j].re[k];im+=hist_[j].im[k];}e[k]=re*re+im*im;}
-    w0_[s%Ring]=e[0];w1_[s%Ring]=e[1];
+    w0_[s%Ring]=e[0];w1_[s%Ring]=e[1];last_=e[0]+e[1];
     if(measuring_){noiseSum_+=e[0]+e[1];++noiseN_;}
+    if(floorOn_){
+      floorSum_+=e[0]+e[1];
+      if(++floorN_==FloorChunkBlocks){
+        floor_[floorHead_]=float(floorSum_/floorN_);floorHead_=(floorHead_+1)%FloorChunks;
+        if(floorCount_<FloorChunks)++floorCount_;
+        floorSum_=0;floorN_=0;
+        if(floorCount_>=FloorMinChunks)noise_=floorEstimate(floor_,floorCount_);
+      }
+    }
     if(noise_<=0)return;
     for(auto& d:det_){
       if(s<d.span()+d.lead())continue;
@@ -196,8 +227,9 @@ class Engine {
   float blockMs()const{return BlockSamples*1000.f/rate_;}
  private:
   Channelizer ch_; Detector det_[DurationCount]; Block hist_[WindowBlocks];
-  float w0_[Ring]={},w1_[Ring]={},noise_=0,rate_=31744; uint32_t blocks_=0;
+  float w0_[Ring]={},w1_[Ring]={},noise_=0,rate_=31744,last_=0; uint32_t blocks_=0;
   bool measuring_=false; double noiseSum_=0; uint32_t noiseN_=0;
+  bool floorOn_=false; double floorSum_=0; unsigned floorN_=0,floorCount_=0,floorHead_=0; float floor_[FloorChunks]={};
   Detection events_[MaxEvents]; unsigned head_=0,count_=0; uint32_t lost_=0;
 };
 
